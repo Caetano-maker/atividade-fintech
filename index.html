@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Int Management — Gerencie suas finanças com inteligência</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* ── Reset ── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #d8e4ea;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* ── App Shell ── */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: #ffffff;
+      position: relative;
+      box-shadow: 0 30px 100px rgba(0, 0, 0, 0.22);
+    }
+
+    /* ── Screen containers ── */
+    .screen {
+      display: none;
+    }
+
+    /* ── Bottom Nav ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-top: 1px solid #ecf0f3;
+      display: flex;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 9px 0 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #b0bec5;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      font-family: 'Inter', sans-serif;
+      transition: color 0.2s;
+    }
+
+    .nav-btn:hover {
+      color: #546e7a;
+    }
+
+    .nav-btn.active {
+      color: #0f172a;
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* ── Scrollable content ── */
+    .scroller {
+      height: 100vh;
+      overflow-y: auto;
+      padding-bottom: 72px;
+    }
+
+    /* ── Balance card ── */
+    .balance-card {
+      background: linear-gradient(145deg, #0f172a 0%, #182040 100%);
+      border-radius: 18px;
+      padding: 22px 24px;
+    }
+
+    /* ── Transaction row ── */
+    .tx-icon {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      background: #f1f5f9;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+    }
+
+    .tx-row {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 11px 0;
+      border-bottom: 1px solid #f8fafc;
+    }
+
+    .tx-row:last-child {
+      border-bottom: none;
+    }
+
+    /* ── Category bar ── */
+    .bar-bg {
+      height: 4px;
+      background: #f1f5f9;
+      border-radius: 4px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 4px;
+      border-radius: 4px;
+    }
+
+    /* ── Month sidebar ── */
+    .sidebar {
+      width: 150px;
+      min-width: 150px;
+      background: #f8fafc;
+      border-right: 1px solid #f1f5f9;
+      padding: 22px 10px;
+      height: 100vh;
+      overflow-y: auto;
+      padding-bottom: 72px;
+    }
+
+    .month-item {
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 2px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .month-item:hover {
+      background: #e8eef2;
+      color: #1e293b;
+    }
+
+    .month-item.active {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* ── History card ── */
+    .hist-card {
+      background: white;
+      border: 1px solid #f1f5f9;
+      border-radius: 12px;
+      padding: 14px 13px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    /* ── Toggle switch ── */
+    .toggle-label {
+      position: relative;
+      display: inline-flex;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-label input {
+      display: none;
+    }
+
+    .toggle-track {
+      width: 48px;
+      height: 27px;
+      background: #cbd5e1;
+      border-radius: 14px;
+      transition: background 0.3s;
+      position: relative;
+    }
+
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 21px;
+      height: 21px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.3s;
+    }
+
+    .toggle-label input:checked+.toggle-track {
+      background: #0f172a;
+    }
+
+    .toggle-label input:checked+.toggle-track::after {
+      transform: translateX(21px);
+    }
+
+    /* ── Alert input ── */
+    .alert-field {
+      display: flex;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .alert-field__prefix {
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #94a3b8;
+      background: #f8fafc;
+      border-right: 1px solid #e2e8f0;
+      user-select: none;
+    }
+
+    .alert-field input {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      color: #1e293b;
+      border: none;
+      outline: none;
+    }
+
+    .alert-field input:focus {
+      outline: none;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: #0f172a;
+      color: white;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 300;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── Category icon badges ── */
+    .cat-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── Subtle hover on tx-row ── */
+    .tx-row {
+      transition: background 0.12s;
+      border-radius: 8px;
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    .tx-row:hover {
+      background: #fafbfc;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <!--TELA 1 — DASHBOARD PRINCIPAL-->
+    <div id="screen-dashboard" class="screen">
+      <div class="scroller" style="padding: 28px 20px 0;">
+
+        <!-- Header -->
+        <div style="margin-bottom: 22px;">
+          <h1 style="font-size: 20px; font-weight: 700; color: #0f172a; letter-spacing: -0.3px;">Int Management</h1>
+          <p style="font-size: 12px; color: #94a3b8; margin-top: 3px;">Gerencie suas finanças com inteligência</p>
+        </div>
+
+        <!-- Balance Card -->
+        <div class="balance-card" style="margin-bottom: 28px;">
+          <p
+            style="font-size: 9px; font-weight: 700; color: #4a5568; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px;">
+            Saldo Disponível</p>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span id="balance-display"
+              style="font-size: 30px; font-weight: 800; color: #ffffff; letter-spacing: -0.8px;">R$ 45.280,50</span>
+            <button onclick="toggleBalance(this)" aria-label="Mostrar/ocultar saldo"
+              style="background: none; border: none; cursor: pointer; color: #4a5568; padding: 2px; line-height: 0; transition: color 0.2s;">
+              <!-- Eye open -->
+              <svg id="icon-eye-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none"
+                viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <!-- Eye closed -->
+              <svg id="icon-eye-off" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none"
+                viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" style="display:none;">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Transactions -->
+        <p style="font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 4px; padding-left: 6px;">Transações
+          Recentes</p>
+        <div>
+
+          <!-- Amazon Brasil -->
+          <div class="tx-row">
+            <div class="tx-icon">
+              <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <p style="font-size: 14px; font-weight: 500; color: #1e293b;">Amazon Brasil</p>
+              <p style="font-size: 11px; color: #94a3b8; margin-top: 1px;">28/04/2026</p>
+            </div>
+            <span style="font-size: 14px; font-weight: 600; color: #ef4444; white-space: nowrap;">R$ 159,90</span>
+          </div>
+
+          <!-- Starbucks Coffee -->
+          <div class="tx-row">
+            <div class="tx-icon">
+              <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3" />
+              </svg>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <p style="font-size: 14px; font-weight: 500; color: #1e293b;">Starbucks Coffee</p>
+              <p style="font-size: 11px; color: #94a3b8; margin-top: 1px;">28/04/2026</p>
+            </div>
+            <span style="font-size: 14px; font-weight: 600; color: #ef4444; white-space: nowrap;">R$ 23,50</span>
+          </div>
+
+          <!-- Apple Store -->
+          <div class="tx-row">
+            <div class="tx-icon">
+              <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <rect x="5" y="2" width="14" height="20" rx="2" />
+                <circle cx="12" cy="17" r="1" fill="currentColor" stroke="none" />
+              </svg>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <p style="font-size: 14px; font-weight: 500; color: #1e293b;">Apple Store</p>
+              <p style="font-size: 11px; color: #94a3b8; margin-top: 1px;">27/04/2026</p>
+            </div>
+            <span style="font-size: 14px; font-weight: 600; color: #ef4444; white-space: nowrap;">R$ 4.799,00</span>
+          </div>
+
+          <!-- iFood -->
+          <div class="tx-row">
+            <div class="tx-icon">
+              <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <p style="font-size: 14px; font-weight: 500; color: #1e293b;">iFood</p>
+              <p style="font-size: 11px; color: #94a3b8; margin-top: 1px;">27/04/2026</p>
+            </div>
+            <span style="font-size: 14px; font-weight: 600; color: #ef4444; white-space: nowrap;">R$ 68,90</span>
+          </div>
+
+          <!-- Mercado Livre -->
+          <div class="tx-row">
+            <div class="tx-icon">
+              <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <p style="font-size: 14px; font-weight: 500; color: #1e293b;">Mercado Livre</p>
+              <p style="font-size: 11px; color: #94a3b8; margin-top: 1px;">26/04/2026</p>
+            </div>
+            <span style="font-size: 14px; font-weight: 600; color: #ef4444; white-space: nowrap;">R$ 299,99</span>
+          </div>
+
+          <!-- Condomínio -->
+          <div class="tx-row">
+            <div class="tx-icon">
+              <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <p style="font-size: 14px; font-weight: 500; color: #1e293b;">Condomínio</p>
+              <p style="font-size: 11px; color: #94a3b8; margin-top: 1px;">25/04/2026</p>
+            </div>
+            <span style="font-size: 14px; font-weight: 600; color: #ef4444; white-space: nowrap;">R$ 850,00</span>
+          </div>
+
+          <!-- CEMIG Energia -->
+          <div class="tx-row">
+            <div class="tx-icon">
+              <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <p style="font-size: 14px; font-weight: 500; color: #1e293b;">CEMIG Energia</p>
+              <p style="font-size: 11px; color: #94a3b8; margin-top: 1px;">24/04/2026</p>
+            </div>
+            <span style="font-size: 14px; font-weight: 600; color: #ef4444; white-space: nowrap;">R$ 187,45</span>
+          </div>
+
+          <!-- Posto Ipiranga -->
+          <div class="tx-row">
+            <div class="tx-icon">
+              <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M5 22V6a2 2 0 012-2h6a2 2 0 012 2v16M5 22h10M5 22H3M15 22h2M9 6h2M15 6h1a2 2 0 012 2v3a2 2 0 002 2" />
+              </svg>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <p style="font-size: 14px; font-weight: 500; color: #1e293b;">Posto Ipiranga</p>
+              <p style="font-size: 11px; color: #94a3b8; margin-top: 1px;">24/04/2026</p>
+            </div>
+            <span style="font-size: 14px; font-weight: 600; color: #ef4444; white-space: nowrap;">R$ 320,00</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+
+    <!--TELA 2 — ANÁLISE DE GASTOS POR CATEGORIAS-->
+    <div id="screen-analise" class="screen">
+      <div class="scroller" style="padding: 28px 20px 0;">
+
+        <!-- Header -->
+        <div style="display: flex; align-items: center; gap: 11px; margin-bottom: 20px;">
+          <div
+            style="width: 40px; height: 40px; background: #f1f5f9; border-radius: 11px; display: flex; align-items: center; justify-content: center;">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#334155" stroke-width="1.8">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+          </div>
+          <div>
+            <h2 style="font-size: 19px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px;">Análise Mensal</h2>
+            <p style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Abril 2026</p>
+          </div>
+        </div>
+
+        <!-- Total de Gastos -->
+        <div style="background: #f8fafc; border-radius: 14px; padding: 16px 18px; margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#5BBFAD" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            <span style="font-size: 12px; color: #64748b; font-weight: 500;">Total de Gastos</span>
+          </div>
+          <p style="font-size: 28px; font-weight: 800; color: #0f172a; letter-spacing: -0.6px;">R$ 5.110,00</p>
+        </div>
+
+        <!-- Chart + Breakdown -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+
+          <!-- Donut Chart panel -->
+          <div style="background: #f8fafc; border-radius: 14px; padding: 16px;">
+            <p style="font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 10px;">Distribuição por
+              Categoria</p>
+
+            <!-- SVG Donut
+               r = 55 | circumference = 2π×55 ≈ 345.58
+               Alimentação 47.9% → 165.53 (gap 5) → dash 160.53 | offset   0
+               Transporte  32.9% → 113.69 (gap 5) → dash 108.69 | offset -165.53
+               Saúde       19.2% →  66.35 (gap 5) → dash  61.35 | offset -279.22  -->
+            <div style="display: flex; justify-content: center;">
+              <svg viewBox="0 0 160 160" width="126" height="126" aria-label="Gráfico de distribuição por categoria">
+                <g transform="rotate(-90 80 80)">
+                  <circle cx="80" cy="80" r="55" fill="none" stroke="#F87171" stroke-width="24"
+                    stroke-dasharray="160.53 345.58" stroke-dashoffset="0" />
+                  <circle cx="80" cy="80" r="55" fill="none" stroke="#5BBFAD" stroke-width="24"
+                    stroke-dasharray="108.69 345.58" stroke-dashoffset="-165.53" />
+                  <circle cx="80" cy="80" r="55" fill="none" stroke="#99F6E4" stroke-width="24"
+                    stroke-dasharray="61.35 345.58" stroke-dashoffset="-279.22" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- Legend -->
+            <div style="display: flex; flex-direction: column; gap: 7px; margin-top: 12px;">
+              <div style="display: flex; align-items: center; gap: 7px;">
+                <div style="width: 9px; height: 9px; border-radius: 2px; background: #F87171; flex-shrink: 0;"></div>
+                <span style="font-size: 10px; color: #64748b;">Alimentação</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 7px;">
+                <div style="width: 9px; height: 9px; border-radius: 2px; background: #5BBFAD; flex-shrink: 0;"></div>
+                <span style="font-size: 10px; color: #64748b;">Transporte</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 7px;">
+                <div style="width: 9px; height: 9px; border-radius: 2px; background: #99F6E4; flex-shrink: 0;"></div>
+                <span style="font-size: 10px; color: #64748b;">Saúde</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category Breakdown panel -->
+          <div style="background: #f8fafc; border-radius: 14px; padding: 16px;">
+            <p style="font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 14px;">Detalhamento por
+              Categoria</p>
+
+            <!-- Alimentação -->
+            <div style="margin-bottom: 17px;">
+              <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 3px;">
+                <div class="cat-icon" style="background: #fee2e2;">
+                  <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#F87171" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                </div>
+                <span style="font-size: 12px; font-weight: 700; color: #1e293b;">Alimentação</span>
+              </div>
+              <p style="font-size: 10px; color: #94a3b8; margin-bottom: 1px;">47.9% do total</p>
+              <p style="font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 1px;">R$ 2.450,00</p>
+              <div class="bar-bg">
+                <div class="bar-fill" style="width: 47.9%; background: #F87171;"></div>
+              </div>
+            </div>
+
+            <!-- Transporte -->
+            <div style="margin-bottom: 17px;">
+              <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 3px;">
+                <div class="cat-icon" style="background: #ccfbf1;">
+                  <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#5BBFAD" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M8 17m-2 0a2 2 0 104 0m6 0a2 2 0 104 0M4 17H2V7l3-4h11l3 4v10h-2" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 11h14" />
+                  </svg>
+                </div>
+                <span style="font-size: 12px; font-weight: 700; color: #1e293b;">Transporte</span>
+              </div>
+              <p style="font-size: 10px; color: #94a3b8; margin-bottom: 1px;">32.9% do total</p>
+              <p style="font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 1px;">R$ 1.680,00</p>
+              <div class="bar-bg">
+                <div class="bar-fill" style="width: 32.9%; background: #5BBFAD;"></div>
+              </div>
+            </div>
+
+            <!-- Saúde -->
+            <div>
+              <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 3px;">
+                <div class="cat-icon" style="background: #f0fdf9;">
+                  <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#5BBFAD" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                </div>
+                <span style="font-size: 12px; font-weight: 700; color: #1e293b;">Saúde</span>
+              </div>
+              <p style="font-size: 10px; color: #94a3b8; margin-bottom: 1px;">19.2% do total</p>
+              <p style="font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 1px;">R$ 980,00</p>
+              <div class="bar-bg">
+                <div class="bar-fill" style="width: 19.2%; background: #99F6E4;"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+
+    <!--TELA 3 — HISTÓRICO COM FILTROS AVANÇADOS-->
+    <div id="screen-historico" class="screen" style="flex-direction: row;">
+
+      <!-- Month Sidebar -->
+      <div class="sidebar">
+        <p style="font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 2px;">Int management</p>
+        <p style="font-size: 11px; color: #94a3b8; margin-bottom: 16px;">2026</p>
+        <div>
+          <div class="month-item" onclick="selectMonth(this,'Janeiro')">Janeiro</div>
+          <div class="month-item" onclick="selectMonth(this,'Fevereiro')">Fevereiro</div>
+          <div class="month-item" onclick="selectMonth(this,'Março')">Março</div>
+          <div class="month-item active" onclick="selectMonth(this,'Abril')">Abril</div>
+          <div class="month-item" onclick="selectMonth(this,'Maio')">Maio</div>
+          <div class="month-item" onclick="selectMonth(this,'Junho')">Junho</div>
+          <div class="month-item" onclick="selectMonth(this,'Julho')">Julho</div>
+          <div class="month-item" onclick="selectMonth(this,'Agosto')">Agosto</div>
+          <div class="month-item" onclick="selectMonth(this,'Setembro')">Setembro</div>
+          <div class="month-item" onclick="selectMonth(this,'Outubro')">Outubro</div>
+          <div class="month-item" onclick="selectMonth(this,'Novembro')">Novembro</div>
+          <div class="month-item" onclick="selectMonth(this,'Dezembro')">Dezembro</div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div style="flex: 1; height: 100vh; overflow-y: auto; padding: 22px 14px 80px;">
+        <h2 id="month-title"
+          style="font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 16px; letter-spacing: -0.3px;">Resumo
+          de Abril</h2>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+
+          <!-- Receita de Investimentos -->
+          <div class="hist-card">
+            <div style="display: flex; justify-content: space-between; gap: 4px; margin-bottom: 4px;">
+              <span style="font-size: 12px; font-weight: 600; color: #1e293b; line-height: 1.4;">Receita de
+                Investimentos</span>
+              <span
+                style="font-size: 10px; color: #94a3b8; white-space: nowrap; margin-top: 1px; flex-shrink: 0;">15/04</span>
+            </div>
+            <p style="font-size: 11px; color: #94a3b8; margin-bottom: 7px;">Investimentos</p>
+            <p style="font-size: 13px; font-weight: 700; color: #5BBFAD;">+ R$ 15.000,00</p>
+          </div>
+
+          <!-- Pagamento Fornecedor Tech -->
+          <div class="hist-card">
+            <div style="display: flex; justify-content: space-between; gap: 4px; margin-bottom: 4px;">
+              <span style="font-size: 12px; font-weight: 600; color: #1e293b; line-height: 1.4;">Pagamento Fornecedor
+                Tech</span>
+              <span
+                style="font-size: 10px; color: #94a3b8; white-space: nowrap; margin-top: 1px; flex-shrink: 0;">12/04</span>
+            </div>
+            <p style="font-size: 11px; color: #94a3b8; margin-bottom: 7px;">Operacional</p>
+            <p style="font-size: 13px; font-weight: 700; color: #64748b;">- R$ 8.500,00</p>
+          </div>
+
+          <!-- Receita de Clientes Premium -->
+          <div class="hist-card">
+            <div style="display: flex; justify-content: space-between; gap: 4px; margin-bottom: 4px;">
+              <span style="font-size: 12px; font-weight: 600; color: #1e293b; line-height: 1.4;">Receita de Clientes
+                Premium</span>
+              <span
+                style="font-size: 10px; color: #94a3b8; white-space: nowrap; margin-top: 1px; flex-shrink: 0;">10/04</span>
+            </div>
+            <p style="font-size: 11px; color: #94a3b8; margin-bottom: 7px;">Receita</p>
+            <p style="font-size: 13px; font-weight: 700; color: #5BBFAD;">+ R$ 42.000,00</p>
+          </div>
+
+          <!-- Folha de Pagamento -->
+          <div class="hist-card">
+            <div style="display: flex; justify-content: space-between; gap: 4px; margin-bottom: 4px;">
+              <span style="font-size: 12px; font-weight: 600; color: #1e293b; line-height: 1.4;">Folha de
+                Pagamento</span>
+              <span
+                style="font-size: 10px; color: #94a3b8; white-space: nowrap; margin-top: 1px; flex-shrink: 0;">05/04</span>
+            </div>
+            <p style="font-size: 11px; color: #94a3b8; margin-bottom: 7px;">Pessoal</p>
+            <p style="font-size: 13px; font-weight: 700; color: #64748b;">- R$ 25.000,00</p>
+          </div>
+
+          <!-- Infraestrutura Cloud -->
+          <div class="hist-card">
+            <div style="display: flex; justify-content: space-between; gap: 4px; margin-bottom: 4px;">
+              <span style="font-size: 12px; font-weight: 600; color: #1e293b; line-height: 1.4;">Infraestrutura
+                Cloud</span>
+              <span
+                style="font-size: 10px; color: #94a3b8; white-space: nowrap; margin-top: 1px; flex-shrink: 0;">01/04</span>
+            </div>
+            <p style="font-size: 11px; color: #94a3b8; margin-bottom: 7px;">Tecnologia</p>
+            <p style="font-size: 13px; font-weight: 700; color: #64748b;">- R$ 3.200,00</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+
+    <!-- TELA 4 — CONFIGURAÇÃO DE ALERTAS E LIMITES -->
+    <div id="screen-config" class="screen">
+      <div class="scroller" style="padding: 28px 20px 0; display: flex; align-items: center; min-height: 100vh;">
+        <div style="width: 100%; padding-bottom: 24px;">
+
+          <!-- Card -->
+          <div
+            style="background: white; border: 1px solid #f1f5f9; border-radius: 22px; padding: 28px 22px; box-shadow: 0 4px 30px rgba(0,0,0,0.07);">
+
+            <!-- Header -->
+            <div style="display: flex; align-items: center; gap: 11px; margin-bottom: 28px;">
+              <div
+                style="width: 40px; height: 40px; background: #f1f5f9; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="#0f172a" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+              </div>
+              <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px;">Configurações de
+                Alerta</h2>
+            </div>
+
+            <!-- Alerta de Saldo Baixo -->
+            <div style="margin-bottom: 24px;">
+              <p style="font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">Alerta de Saldo Baixo
+              </p>
+              <p style="font-size: 12px; color: #94a3b8; margin-bottom: 12px; line-height: 1.6;">Receba uma notificação
+                quando seu saldo atingir este valor</p>
+              <div class="alert-field">
+                <span class="alert-field__prefix">R$</span>
+                <input type="number" value="100" min="0" placeholder="0,00" />
+              </div>
+            </div>
+
+            <!-- Divider -->
+            <div style="height: 1px; background: #f8fafc; margin-bottom: 22px;"></div>
+
+            <!-- Notificações Push -->
+            <div
+              style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 30px;">
+              <div>
+                <p style="font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">Notificações Push</p>
+                <p style="font-size: 12px; color: #94a3b8; line-height: 1.6;">Receba alertas em tempo real no seu
+                  dispositivo</p>
+              </div>
+              <label class="toggle-label">
+                <input type="checkbox" id="push-toggle" />
+                <div class="toggle-track"></div>
+              </label>
+            </div>
+
+            <!-- Save Button -->
+            <button onclick="saveAlert()"
+              style="width: 100%; background: #0f172a; color: white; border: none; border-radius: 13px; padding: 15px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; letter-spacing: 0.01em; transition: background 0.2s, transform 0.1s, box-shadow 0.2s; box-shadow: 0 4px 16px rgba(15,23,42,0.25);"
+              onmouseover="this.style.background='#1a2a4a'; this.style.boxShadow='0 6px 20px rgba(15,23,42,0.35)'"
+              onmouseout="this.style.background='#0f172a'; this.style.boxShadow='0 4px 16px rgba(15,23,42,0.25)'"
+              onmousedown="this.style.transform='scale(0.985)'" onmouseup="this.style.transform='scale(1)'">
+              Salvar Alterações
+            </button>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- BOTTOM NAVIGATION-->
+    <nav class="bottom-nav" role="navigation" aria-label="Navegação principal">
+
+      <button class="nav-btn" id="nav-dashboard" onclick="showScreen('dashboard')" aria-label="Início">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        Início
+      </button>
+
+      <button class="nav-btn" id="nav-analise" onclick="showScreen('analise')" aria-label="Análise">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+        </svg>
+        Análise
+      </button>
+
+      <button class="nav-btn" id="nav-historico" onclick="showScreen('historico')" aria-label="Histórico">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Histórico
+      </button>
+
+      <button class="nav-btn" id="nav-config" onclick="showScreen('config')" aria-label="Alertas">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+        </svg>
+        Alertas
+      </button>
+
+    </nav>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite">✓ Configurações salvas com sucesso!</div>
+
+  </div><!-- /app-shell -->
+
+
+  <script>
+    /* ─── Screen management ─── */
+    const SCREEN_IDS = ['dashboard', 'analise', 'historico', 'config'];
+
+    function showScreen(name) {
+      SCREEN_IDS.forEach(id => {
+        document.getElementById('screen-' + id).style.display = 'none';
+      });
+
+      const el = document.getElementById('screen-' + name);
+      el.style.display = (name === 'historico') ? 'flex' : 'block';
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('nav-' + name).classList.add('active');
+    }
+
+    /* ─── Balance toggle ─── */
+    let balanceHidden = false;  
+    function toggleBalance(btn) {
+      balanceHidden = !balanceHidden;
+      document.getElementById('balance-display').textContent = balanceHidden ? 'R$ ••••••' : 'R$ 45.280,50';
+      document.getElementById('icon-eye-open').style.display = balanceHidden ? 'none' : 'block';
+      document.getElementById('icon-eye-off').style.display = balanceHidden ? 'block' : 'none';
+      btn.style.color = balanceHidden ? '#5BBFAD' : '#4a5568';
+    }
+
+    /* ─── Month selector ─── */
+    function selectMonth(el, month) {
+      document.querySelectorAll('.month-item').forEach(m => m.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('month-title').textContent = 'Resumo de ' + month;
+    }
+
+    /* ─── Alert save toast ─── */
+    let toastTimer = null;
+    function saveAlert() {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    /* ─── Init: show dashboard ─── */
+    showScreen('dashboard');
+  </script>
+
+</body>
+
+</html>
